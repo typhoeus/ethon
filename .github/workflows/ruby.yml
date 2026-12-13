@@ -19,13 +19,14 @@ jobs:
     runs-on: ${{ matrix.os }}-latest
     env:
       BUNDLE_WITHOUT: perf
+      BUNDLE_GEMFILE: ${{ matrix.gemfile || 'Gemfile' }}
       CURL_VERSION: 8.23.0
       OLD_CURL_VERSION: 7.88.1
     strategy:
       fail-fast: false
       matrix:
         include:
-        - { os: ubuntu, ruby-version: '2.6' }
+        - { os: ubuntu, ruby-version: '2.6', gemfile: gemfiles/ruby_2_6.gemfile }
         - { os: ubuntu, ruby-version: '2.7' }
         - { os: ubuntu, ruby-version: '3.0' }
         - { os: ubuntu, ruby-version: '3.1' }
@@ -34,7 +35,7 @@ jobs:
         - { os: ubuntu, ruby-version: '3.4' }
         - { os: ubuntu, ruby-version: '4.0', latest_curl: true }
         - { os: ubuntu, ruby-version: '3.2', old_curl: true }
-        - { os: macos, ruby-version: '2.6' }
+        - { os: macos, ruby-version: '2.6', gemfile: gemfiles/ruby_2_6.gemfile }
         - { os: macos, ruby-version: '3.2' }
         - { os: macos, ruby-version: '4.0' }
         - { os: windows, ruby-version: '3.2' }

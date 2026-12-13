@@ -3,7 +3,11 @@ require 'rack'
 require 'webrick'
 require 'net/http'
 require 'openssl'
-require 'rackup' if Gem.ruby_version >= Gem::Version.new("3.0.0")
+begin
+  require 'rackup'
+rescue LoadError
+  require 'rack/handler/webrick'
+end
 require 'timeout'
 
 # The code for this is inspired by Capybara's server:

@@ -22,7 +22,7 @@ Gem::Specification.new do |s|
 
   s.files = Dir.chdir(__dir__) do
     `git ls-files -z`.split("\x0").reject do |file|
-      file.start_with?(*%w[. Gemfile Guardfile Rakefile profile spec])
+      file.start_with?(*%w[. Gemfile Guardfile Rakefile gemfiles profile spec])
     end
   end
   s.require_path = 'lib'
