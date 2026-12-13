@@ -16,13 +16,16 @@ describe "mutual TLS" do
     easy.sslcert = TEST_MTLS_CLIENT_CERT_FILE
     easy.sslkey = TEST_MTLS_CLIENT_KEY_FILE
     easy.verbose = true
+    Ethon.logger.level = Logger::DEBUG
     warn "DEBUG #{{
       :ruby => RUBY_VERSION,
       :openssl => OpenSSL::OPENSSL_LIBRARY_VERSION,
       :curl => Ethon::Curl.version,
       :cert => TEST_MTLS_CLIENT_CERTIFICATE.subject.to_s,
       :signature => TEST_MTLS_CLIENT_CERTIFICATE.signature_algorithm,
-      :key_bits => TEST_MTLS_CLIENT_KEY.n.num_bits
+      :key_bits => TEST_MTLS_CLIENT_KEY.n.num_bits,
+      :key_head => File.readlines(TEST_MTLS_CLIENT_KEY_FILE).first.strip,
+      :cert_head => File.readlines(TEST_MTLS_CLIENT_CERT_FILE).first.strip
     }.inspect}"
     easy.perform
 
