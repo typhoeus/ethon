@@ -127,52 +127,56 @@ describe Ethon::Multi::Options do
         multi.delete(easy) if multi.easy_handles.include?(easy)
       end
     end
+  end
 
-    describe "#timerfunction callbacks" do
-      it "allows multi_code return values" do
-        calls = []
-        multi.timerfunction = proc do |handle, timeout_ms, userp|
-          calls << timeout_ms
-          :ok
-        end
-
-        easy = Ethon::Easy.new
-        easy.url = "http://127.0.0.1:3001/?delay=0.2"
-        multi.add(easy)
-        expect(calls.last).to be >= 0 # adds an immediate timeout
-
-        multi.delete(easy)
-        expect(calls.last).to eq(-1) # cancels the timer
+  describe "#timerfunction callbacks" do
+    it "allows multi_code return values" do
+      calls = []
+      multi.timerfunction = proc do |handle, timeout_ms, userp|
+        calls << timeout_ms
+        :ok
       end
 
-      it "allows integer return values (compatibility)" do
-        called = false
-        multi.timerfunction = proc do |handle, timeout_ms, userp|
-          called = true
-          0
-        end
+      easy = Ethon::Easy.new
+      easy.url = "http://127.0.0.1:3001/?delay=0.2"
+      multi.add(easy)
+      expect(calls.last).to be >= 0 # adds an immediate timeout
 
-        easy = Ethon::Easy.new
-        easy.url = "http://127.0.0.1:3001/?delay=0.2"
-        multi.add(easy)
-        multi.socket_action
-        multi.delete(easy)
+      # Removing a handle no longer reports a cancelled timer on every
+      # libcurl version, so let a request finish to see the -1.
+      multi.perform
+      expect(calls.last).to eq(-1) # cancels the timer
+    ensure
+      multi.delete(easy) if easy
+    end
 
-        expect(called).to be_truthy
+    it "allows integer return values (compatibility)" do
+      called = false
+      multi.timerfunction = proc do |handle, timeout_ms, userp|
+        called = true
+        0
       end
 
-      it "errors on invalid return codes" do
-        multi.timerfunction = proc do |handle, timeout_ms, userp|
-          "hi"
-        end
+      easy = Ethon::Easy.new
+      easy.url = "http://127.0.0.1:3001/?delay=0.2"
+      multi.add(easy)
+      multi.perform
+      multi.delete(easy)
 
-        easy = Ethon::Easy.new
-        easy.url = "http://127.0.0.1:3001/?delay=0.2"
-        expect { multi.add(easy) }.to raise_error(ArgumentError)
-      ensure
-        multi.timerfunction = proc { 0 }
-        Ethon::Curl.multi_remove_handle(multi.handle, easy.handle)
+      expect(called).to be_truthy
+    end
+
+    it "errors on invalid return codes" do
+      multi.timerfunction = proc do |handle, timeout_ms, userp|
+        "hi"
       end
+
+      easy = Ethon::Easy.new
+      easy.url = "http://127.0.0.1:3001/?delay=0.2"
+      expect { multi.add(easy) }.to raise_error(ArgumentError)
+    ensure
+      multi.timerfunction = proc { 0 }
+      Ethon::Curl.multi_remove_handle(multi.handle, easy.handle)
     end
   end
 

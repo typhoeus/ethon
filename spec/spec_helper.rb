@@ -17,6 +17,9 @@ require_relative 'support/tls_certificate'
 # TLS server used by specs that need real certificate information.
 TEST_HTTPS_PORT = 3443
 TEST_PROXY_PORT = 3444
+# Ruby 2.6 may be built against an OpenSSL without TLS 1.3, in which case the
+# option does not exist and TLS 1.3 is already unavailable.
+TLS_NO_TLS1_3 = OpenSSL::SSL.const_defined?(:OP_NO_TLSv1_3) ? OpenSSL::SSL::OP_NO_TLSv1_3 : 0
 TEST_TLS_DIR = Dir.mktmpdir("ethon-tls")
 TEST_TLS_DIR_PID = Process.pid
 # Specs fork, and a forked child would otherwise clean up the parent's files.
@@ -82,15 +85,17 @@ RSpec.configure do |config|
       :SSLCertificate => TEST_TLS_CERTIFICATE,
       :SSLPrivateKey => TEST_TLS_KEY
     )
-    LocalhostServer.new(
-      TESTSERVER.new,
-      TEST_MTLS_PORT,
+    mtls_server_options = {
       :SSLEnable => true,
       :SSLCertificate => TEST_MTLS_SERVER_CERTIFICATE,
       :SSLPrivateKey => TEST_MTLS_SERVER_KEY,
       :SSLVerifyClient => OpenSSL::SSL::VERIFY_PEER | OpenSSL::SSL::VERIFY_FAIL_IF_NO_PEER_CERT,
       :SSLCACertificateFile => TEST_MTLS_CA_FILE
-    )
+    }
+    # macOS SecureTransport and OpenSSL 4.1 do not complete the TLS 1.3
+    # client certificate exchange, so keep this server on TLS 1.2.
+    mtls_server_options[:SSLOptions] = TLS_NO_TLS1_3 if TLS_NO_TLS1_3 > 0
+    LocalhostServer.new(TESTSERVER.new, TEST_MTLS_PORT, mtls_server_options)
     LocalProxyServer.new(TEST_PROXY_PORT)
   end
 end
