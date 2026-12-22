@@ -4,6 +4,9 @@
 
 [Full Changelog](https://github.com/typhoeus/ethon/compare/v0.19.2...master)
 
+* `connect_only` takes an integer, so `2` can be passed to stop after the
+  WebSocket upgrade (libcurl 7.86.0+). `true` and `false` still work.
+
 ## 0.19.2
 
 [Full Changelog](https://github.com/typhoeus/ethon/compare/v0.19.1...v0.19.2)
