@@ -554,7 +554,7 @@ module Ethon
       option :easy, :connecttimeout, :int, 78
       option :easy, :connecttimeout_ms, :int, 156
       option :easy, :ipresolve, :enum, 113, [:whatever, :v4, :v6]
-      option :easy, :connect_only, :bool, 141
+      option :easy, :connect_only, :int, 141
       option :easy, :use_ssl, :enum, 119, [:none, :try, :control, :all]
       option_alias :easy, :use_ssl, :ftp_ssl
       option :easy, :resolve, :curl_slist, 203
