@@ -2,10 +2,37 @@
 
 ## Master
 
-[Full Changelog](https://github.com/typhoeus/ethon/compare/v0.19.2...master)
+[Full Changelog](https://github.com/typhoeus/ethon/compare/v0.19.3...master)
+
+## 0.19.3
+
+[Full Changelog](https://github.com/typhoeus/ethon/compare/v0.19.2...v0.19.3)
+
+### Enhancements
 
 * `connect_only` takes an integer, so `2` can be passed to stop after the
   WebSocket upgrade (libcurl 7.86.0+). `true` and `false` still work.
+  ([#469](https://github.com/typhoeus/ethon/pull/469))
+
+### Behavior changes
+
+* String values for `connect_only` are now parsed as integers, like other
+  integer options: `"0"` sets `0`, and strings that are not integers such as
+  `"false"` raise `Ethon::Errors::InvalidValue`. Previously any string value
+  was treated as truthy and became `1`.
+  ([#469](https://github.com/typhoeus/ethon/pull/469))
+
+### Documentation and maintenance
+
+* Run the test suite with Sinatra 4.2+ (on Ruby 2.7+, keeping the older stack
+  for Ruby 2.6), so the test dependencies no longer use Sinatra releases with
+  open advisories, and exclude `gemfiles/` from the built gem.
+  ([#466](https://github.com/typhoeus/ethon/pull/466))
+* Update the specs for current libcurl runners and use TLS 1.2 for the mutual
+  TLS test server, which fixes the failures on macOS and OpenSSL 4.1.
+  ([#468](https://github.com/typhoeus/ethon/pull/468))
+* Skip the form API specs when libcurl is built without the form API, fixing
+  the master-only latest-libcurl job.
 
 ## 0.19.2
 
