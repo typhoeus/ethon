@@ -24,6 +24,19 @@ describe "libcurl symbolic option values" do
     easy.proxytype = :socks4
   end
 
+  it "supports connect_only 2 for WebSocket" do
+    expect_long(2)
+    easy.connect_only = 2
+  end
+
+  it "still supports booleans for connect_only" do
+    expect_long(1)
+    easy.connect_only = true
+
+    expect_long(0)
+    easy.connect_only = false
+  end
+
   it "supports CURL_HTTP_VERSION_3" do
     expect_long(30)
     easy.http_version = :httpv3
